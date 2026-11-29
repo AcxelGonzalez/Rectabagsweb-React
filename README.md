@@ -99,9 +99,11 @@ Estas cuentas se inicializan en el backend si no existen; no son autenticación 
 - Checkout autenticado o invitado con confirmación. React envía identificadores y
   cantidades; el backend calcula precios, guarda detalles históricos y descuenta
   stock transaccionalmente. Un rechazo conserva el carrito. El pago es de demostración.
-- Perfil con edición de nombre, apellido y contacto, e historial de compras. RUN,
-  correo y rol no se editan desde el perfil. La fecha de nacimiento del registro
-  es opcional y actualmente no se persiste.
+- Perfil con edición de nombre, apellido, contacto y fecha de nacimiento opcional,
+  e historial de compras. RUN, correo y rol no se editan desde el perfil.
+  La fecha se guarda también en registro y administración, como `AAAA-MM-DD`
+  sin hora. Vaciarla envía `null`; se rechazan fechas inválidas o futuras según
+  el día de Santiago, sin exigir edad mínima.
 - ADMIN puede crear usuarios en `/admin/usuarios/nuevo`, listar, editar y eliminar.
   No puede eliminarse ni cambiar su propio rol. La API impide eliminar cuentas con compras.
 - CRUD de productos y categorías para ADMIN. El borrado de productos es lógico;
@@ -145,23 +147,24 @@ npm run lint
 npm run build
 ```
 
-Al 28/11/2026: **249 pruebas de React en 20 archivos aprobadas**, lint y build
-correctos. El backend aprobó **110 pruebas** en la verificación del 27/11; no se
-modificó en esta limpieza. La medición V8 del frontend registró:
+Al 29/11/2026: **266 pruebas de React en 21 archivos aprobadas**, lint y build
+correctos. El backend aprobó **132 pruebas**, incluidas las comprobaciones de
+fecha de nacimiento con PostgreSQL. La medición V8 del frontend registró:
 
 | Medida | Cobertura |
 |---|---|
-| Instrucciones | 61,78% (794/1285) |
-| Ramas | 50,96% (554/1087) |
-| Funciones | 59,43% (233/392) |
-| Líneas | 62,18% (745/1198) |
+| Instrucciones | 66,76% (870/1303) |
+| Ramas | 56,57% (628/1110) |
+| Funciones | 65,31% (258/395) |
+| Líneas | 67,07% (813/1212) |
 
 La cobertura incluye `src` y excluye `src/tests`; no mide Java. Vitest utiliza
 jsdom y dobles de API. JUnit/Mockito y PostgreSQL comprueban el backend.
 Se retiraron las funciones locales de compras y estadísticas sin consumidores,
-junto con sus pruebas exclusivas. El total baja de 288 a 249 casos; se conservan
-las operaciones y pruebas de API y vistas actuales, y se comprueban los colores
-de los cinco estados de boleta. La cobertura baja al retirar código probado;
+junto con sus pruebas exclusivas. La limpieza del 28/11 redujo el total de 288
+a 249 casos; se conservan las operaciones y pruebas de API y vistas actuales,
+y se comprueban los colores de los cinco estados de boleta. En esa limpieza
+bajó la cobertura al retirar código probado;
 no se interpreta esta limpieza como un aumento de cobertura ni como verificación
 de nuevas reglas del servidor. Los datos antiguos de `recta_compras` no se borran.
 
@@ -178,10 +181,9 @@ cero vulnerabilidades conocidas en las dependencias instaladas.
 
 - Recuperación de contraseña: pantalla sin endpoint; informa que no está disponible.
 - Blog: listado existente; dos detalles pendientes de confirmación docente.
-- Fecha de nacimiento sin persistencia, pendiente de decisión.
 - Pruebas integradas: usan la base configurada para desarrollo; faltan conexión y
   datos aislados. Algunas esperan que no haya otras órdenes abiertas.
-- Build con aviso de tamaño de aproximadamente 551 kB. Rendimiento y disponibilidad
+- Build con aviso de tamaño de aproximadamente 552 kB. Rendimiento y disponibilidad
   no medidos; no se acredita compatibilidad completa entre navegadores.
 - Pagos bancarios reales, publicación de reseñas, envío de contacto y despliegue
   público HTTPS no están implementados. Las valoraciones son datos de presentación.
@@ -192,5 +194,6 @@ cero vulnerabilidades conocidas en las dependencias instaladas.
 evidencias. Las capturas del 26/11 corresponden a aquella ejecución; las revisiones
 posteriores se identifican por fecha y por uso de API real o simulada. Los informes
 privados de auditoría no están incluidos en este repositorio.
-El documento de testing incorpora la limpieza y medición del 28/11; las cifras
-del 27/11 en los otros documentos corresponden a su revisión histórica.
+Los documentos incorporan el contrato de fecha de nacimiento del 29/11 y el
+documento de testing registra la nueva medición. Las capturas y recorridos HTTP
+anteriores conservan sus fechas originales; no acreditan visualmente el campo nuevo.
