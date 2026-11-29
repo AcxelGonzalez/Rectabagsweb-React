@@ -4,7 +4,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import useAuth from "../../hooks/useAuth";
 import useTitulo from "../../hooks/useTitulo";
 import CampoFormulario from "../../components/admin/CampoFormulario";
-import { validarRut, validarCorreo, validarContrasena } from "../../utils/validaciones";
+import { validarRut, validarCorreo, validarContrasena, validarFechaNacimiento, fechaActualChile } from "../../utils/validaciones";
 import { REGIONES, obtenerComunas } from "../../data/regionesComunas";
 
 function AdminUsuarioForm() {
@@ -26,7 +26,8 @@ function FormularioUsuario({ usuario }) {
     const esEdicion = Boolean(usuario);
     const [formulario, setFormulario] = useState({
         nombre: usuario?.nombre || "", apellido: usuario?.apellido || "", telefono: usuario?.telefono || "", rol: usuario?.rol || "CLIENTE",
-        run: "", correo: "", contrasena: "", region: "", comuna: "", direccion: ""
+        run: "", correo: "", contrasena: "", region: "", comuna: "", direccion: "",
+        fechaNacimiento: usuario?.fechaNacimiento || ""
     });
     const [mensajeError, setMensajeError] = useState("");
     const [guardando, setGuardando] = useState(false);
@@ -43,10 +44,12 @@ function FormularioUsuario({ usuario }) {
             const error = validarRut(formulario.run) || validarCorreo(formulario.correo) || validarContrasena(formulario.contrasena);
             if (error) { setMensajeError(error); return; }
         }
+        const errorFecha = validarFechaNacimiento(formulario.fechaNacimiento);
+        if (errorFecha) { setMensajeError(errorFecha); return; }
         setGuardando(true);
         // La edición conserva los datos de contacto que este formulario no modifica.
         const resultado = esEdicion
-            ? await actualizarUsuario(usuario.id, { ...usuario, nombre: formulario.nombre, apellido: formulario.apellido, telefono: formulario.telefono, rol: formulario.rol })
+            ? await actualizarUsuario(usuario.id, { ...usuario, nombre: formulario.nombre, apellido: formulario.apellido, telefono: formulario.telefono, rol: formulario.rol, fechaNacimiento: formulario.fechaNacimiento })
             : await crearUsuario(formulario);
         setGuardando(false);
         if (!resultado.ok) { setMensajeError(resultado.mensaje); return; }
@@ -66,6 +69,8 @@ function FormularioUsuario({ usuario }) {
                 <div className="col-md-6"><CampoFormulario etiqueta="Nombre" nombre="nombre" valor={formulario.nombre} onChange={cambio} required maxLength={50} /></div>
                 <div className="col-md-6"><CampoFormulario etiqueta="Apellido" nombre="apellido" valor={formulario.apellido} onChange={cambio} required maxLength={100} /></div>
                 <div className="col-md-6"><CampoFormulario etiqueta="Teléfono" nombre="telefono" valor={formulario.telefono} onChange={cambio} tipo="tel" maxLength={20} /></div>
+                <div className="col-md-6"><CampoFormulario etiqueta="Fecha de nacimiento (opcional)" nombre="fechaNacimiento"
+                    valor={formulario.fechaNacimiento} onChange={cambio} tipo="date" max={fechaActualChile()} autoComplete="bday" /></div>
                 <div className="col-md-6"><CampoFormulario etiqueta="Rol" nombre="rol" como="select" valor={formulario.rol} onChange={cambio}
                     disabled={esUnoMismo} ayuda={esUnoMismo ? "No puedes cambiar tu propio rol." : null}>
                     <option value="CLIENTE">Cliente</option><option value="VENDEDOR">Vendedor</option><option value="ADMIN">Administrador</option>

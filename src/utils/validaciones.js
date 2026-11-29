@@ -97,22 +97,27 @@ export function validarContrasena(contrasena) {
 }
 
 
+export function fechaActualChile() {
+    const partes = new Intl.DateTimeFormat("en", {
+        timeZone: "America/Santiago", year: "numeric", month: "2-digit", day: "2-digit"
+    }).formatToParts(new Date());
+    const valor = tipo => partes.find(parte => parte.type === tipo).value;
+    return `${valor("year")}-${valor("month")}-${valor("day")}`;
+}
+
 export function validarFechaNacimiento(fecha) {
 
     if (!fecha) {
-        return "Ingresa tu fecha de nacimiento.";
+        return null;
     }
 
-    // Fecha de hoy en hora local, formato AAAA-MM-DD
-    const ahora = new Date();
+    const calendario = new Date(`${fecha}T12:00:00Z`);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha) || Number.isNaN(calendario.getTime())
+        || calendario.toISOString().slice(0, 10) !== fecha) {
+        return "Ingresa una fecha de nacimiento válida.";
+    }
 
-    const hoy = [
-        ahora.getFullYear(),
-        String(ahora.getMonth() + 1).padStart(2, "0"),
-        String(ahora.getDate()).padStart(2, "0")
-    ].join("-");
-
-    if (fecha > hoy) {
+    if (fecha > fechaActualChile()) {
         return "La fecha de nacimiento no puede ser futura.";
     }
 

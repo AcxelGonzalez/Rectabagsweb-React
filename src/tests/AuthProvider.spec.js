@@ -117,6 +117,23 @@ describe("AuthProvider conectado al backend", () => {
         await act(async () => { expect((await auth.eliminarUsuario(2)).ok).toBe(true); });
         expect(api.delete).toHaveBeenCalledWith("/usuarios/2");
     });
+    it.each(["2000-02-29", ""])("envía fecha opcional %s en las cuatro escrituras de usuarios", async fecha => {
+        await renderizar(); await login({ ...cliente, rol: "ADMIN" });
+        const datos = { ...cliente, fechaNacimiento: fecha };
+        api.post.mockResolvedValue({ data: datos }); api.put.mockResolvedValue({ data: datos });
+        await act(async () => {
+            await auth.registrarUsuario(datos); await auth.crearUsuario(datos);
+            await auth.actualizarPerfil(datos); await auth.actualizarUsuario(1, datos);
+        });
+        for (const ruta of ["/auth/registro", "/usuarios"]) {
+            expect(api.post).toHaveBeenCalledWith(ruta, expect.objectContaining({ fechaNacimiento: fecha || null }));
+        }
+        for (const ruta of ["/usuarios/me", "/usuarios/1"]) {
+            expect(api.put).toHaveBeenCalledWith(ruta, expect.objectContaining({ fechaNacimiento: fecha || null }));
+        }
+        expect(auth.usuarioActual.fechaNacimiento).toBe(fecha);
+        expect(JSON.parse(localStorage.getItem("recta_usuario_actual")).fechaNacimiento).toBe(fecha);
+    });
     it("recuperacion informa que no existe endpoint sin modificar datos locales", async () => {
         await renderizar(); expect((await auth.recuperarContrasena()).ok).toBe(false); expect(api.post).not.toHaveBeenCalled();
     });

@@ -1,4 +1,5 @@
 import { formatearPrecio } from "../utils/moneda";
+import { fechaActualChile, validarFechaNacimiento } from "../utils/validaciones";
 import {
     useEffect, useState
 } from "react";
@@ -225,6 +226,12 @@ function Perfil() {
         evento.preventDefault();
 
 
+        const errorFecha = validarFechaNacimiento(formulario.fechaNacimiento);
+        if (errorFecha) {
+            setMensaje({ tipo: "danger", texto: errorFecha });
+            return;
+        }
+
         const resultado =
             await actualizarPerfil(
                 formulario
@@ -370,6 +377,8 @@ function Perfil() {
                                                 <Dato etiqueta="Nombre" valor={`${usuario?.nombre || ""} ${usuario?.apellido || ""}`} />
                                                 <Dato etiqueta="Correo" valor={usuarioActual.correo} />
                                                 <Dato etiqueta="Teléfono" valor={usuario?.telefono} />
+                                                <Dato etiqueta="Fecha de nacimiento" valor={usuario?.fechaNacimiento
+                                                    ? usuario.fechaNacimiento.split("-").reverse().join("/") : ""} />
 
                                                 <button
                                                     type="button"
@@ -476,6 +485,15 @@ function Perfil() {
                                                     onChange={cambioFormulario}
                                                     required
                                                 />
+                                            </div>
+
+                                            <div className="col-md-6">
+                                                <label htmlFor="perfil-fecha-nacimiento" className="form-label fw-semibold">
+                                                    Fecha de nacimiento (opcional)
+                                                </label>
+                                                <input type="date" id="perfil-fecha-nacimiento" name="fechaNacimiento"
+                                                    className="form-control" autoComplete="bday" max={fechaActualChile()}
+                                                    value={formulario.fechaNacimiento} onChange={cambioFormulario} />
                                             </div>
 
                                             <div className="col-md-6">

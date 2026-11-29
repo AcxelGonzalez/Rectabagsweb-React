@@ -5,6 +5,7 @@ import { Link } from "react-router-dom";
 import useTitulo from "../hooks/useTitulo";
 
 import useAuth from "../hooks/useAuth";
+import { fechaActualChile, validarFechaNacimiento } from "../utils/validaciones";
 
 import "../css/style_login.css";
 
@@ -124,6 +125,12 @@ function Registro() {
         }
 
 
+        const errorFecha = validarFechaNacimiento(formulario.fechaNacimiento);
+        if (errorFecha) {
+            setMensaje({ tipo: "danger", texto: errorFecha });
+            return;
+        }
+
         const resultado =
             await registrarUsuario(
                 formulario
@@ -210,7 +217,7 @@ function Registro() {
                                         </label>
                                         <input type="date" className="form-control rounded-3 border-secondary-subtle py-2"
                                             id="fecha-nacimiento" name="fechaNacimiento" lang="es-CL"
-                                            autoComplete="bday" value={formulario.fechaNacimiento}
+                                            autoComplete="bday" max={fechaActualChile()} value={formulario.fechaNacimiento}
                                             onChange={cambioFormulario} />
                                     </div>
 
