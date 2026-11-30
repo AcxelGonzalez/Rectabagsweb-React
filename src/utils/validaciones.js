@@ -97,22 +97,27 @@ export function validarContrasena(contrasena) {
 }
 
 
+export function fechaActualChile() {
+    const partes = new Intl.DateTimeFormat("en", {
+        timeZone: "America/Santiago", year: "numeric", month: "2-digit", day: "2-digit"
+    }).formatToParts(new Date());
+    const valor = tipo => partes.find(parte => parte.type === tipo).value;
+    return `${valor("year")}-${valor("month")}-${valor("day")}`;
+}
+
 export function validarFechaNacimiento(fecha) {
 
     if (!fecha) {
-        return "Ingresa tu fecha de nacimiento.";
+        return null;
     }
 
-    // Fecha de hoy en hora local, formato AAAA-MM-DD
-    const ahora = new Date();
+    const calendario = new Date(`${fecha}T12:00:00Z`);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha) || Number.isNaN(calendario.getTime())
+        || calendario.toISOString().slice(0, 10) !== fecha) {
+        return "Ingresa una fecha de nacimiento válida.";
+    }
 
-    const hoy = [
-        ahora.getFullYear(),
-        String(ahora.getMonth() + 1).padStart(2, "0"),
-        String(ahora.getDate()).padStart(2, "0")
-    ].join("-");
-
-    if (fecha > hoy) {
+    if (fecha > fechaActualChile()) {
         return "La fecha de nacimiento no puede ser futura.";
     }
 
@@ -224,12 +229,8 @@ export function validarNombreProducto(nombre) {
         return "Ingresa el nombre del producto.";
     }
 
-    if (valor.length < 3) {
-        return "El nombre debe tener al menos 3 caracteres.";
-    }
-
-    if (valor.length > 60) {
-        return "El nombre no puede superar los 60 caracteres.";
+    if (valor.length > 100) {
+        return "El nombre no puede superar los 100 caracteres.";
     }
 
     return null;
@@ -249,8 +250,8 @@ export function validarPrecioProducto(precio) {
         return "El precio debe ser un número.";
     }
 
-    if (valor <= 0) {
-        return "El precio debe ser mayor que 0.";
+    if (valor < 0) {
+        return "El precio debe ser 0 o mayor.";
     }
 
     return null;
@@ -304,12 +305,8 @@ export function validarDescripcionProducto(descripcion) {
 
     const valor = String(descripcion || "").trim();
 
-    if (!valor) {
-        return "Ingresa una descripción del producto.";
-    }
-
-    if (valor.length < 10) {
-        return "La descripción debe tener al menos 10 caracteres.";
+    if (valor.length > 500) {
+        return "La descripción no puede superar los 500 caracteres.";
     }
 
     return null;

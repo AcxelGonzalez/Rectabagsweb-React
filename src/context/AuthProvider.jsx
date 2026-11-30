@@ -14,6 +14,7 @@ const CLAVE_SESION = "recta_usuario_actual";
 function leerSesionGuardada() {
 
     try {
+        if (!localStorage.getItem(CLAVE_TOKEN)) return null;
         const texto = localStorage.getItem(CLAVE_SESION);
         return texto ? JSON.parse(texto) : null;
 
@@ -48,7 +49,9 @@ function AuthProvider({ children }) {
 
     const [usuarios, setUsuarios] = useState([]);
 
-    const [cargandoSesion, setCargandoSesion] = useState(true);
+    const [cargandoSesion, setCargandoSesion] = useState(() => Boolean(localStorage.getItem(CLAVE_TOKEN)));
+    const [usuarioListadoId, setUsuarioListadoId] = useState(null);
+    const [errorUsuarios, setErrorUsuarios] = useState(null);
 
 
     function guardarSesion(usuario) {
@@ -63,6 +66,7 @@ function AuthProvider({ children }) {
 
         setUsuarioActual(null);
         setUsuarios([]);
+        setErrorUsuarios(null);
         localStorage.removeItem(CLAVE_TOKEN);
         localStorage.removeItem(CLAVE_SESION);
 
@@ -78,7 +82,6 @@ function AuthProvider({ children }) {
         const token = localStorage.getItem(CLAVE_TOKEN);
 
         if (!token) {
-            setCargandoSesion(false);
             return;
         }
 
@@ -108,20 +111,21 @@ function AuthProvider({ children }) {
      * La lista completa de usuarios es solo para el administrador:
      * a los demás el backend les responde 403.
      */
-    const cargarUsuarios = useCallback(async () => {
+    const cargarUsuarios = useCallback(() => {
 
         if (usuarioActual?.rol !== "ADMIN") {
-            setUsuarios([]);
             return;
         }
 
-        try {
-            const { data } = await api.get("/usuarios");
+        return api.get("/usuarios").then(({ data }) => {
             setUsuarios(data);
-
-        } catch {
+            setErrorUsuarios(null);
+        }).catch(error => {
             setUsuarios([]);
-        }
+            setErrorUsuarios(mensajeDeError(error, "No fue posible cargar los usuarios."));
+        }).finally(() => {
+            setUsuarioListadoId(usuarioActual.id);
+        });
 
     }, [usuarioActual]);
 
@@ -184,6 +188,7 @@ function AuthProvider({ children }) {
                 run: normalizarRun(datos.rut ?? datos.run),
                 nombre: datos.nombre,
                 apellido: datos.apellido,
+                fechaNacimiento: datos.fechaNacimiento || null,
                 correo: datos.correo,
                 contrasena: datos.contrasena,
                 telefono: datos.telefono,
@@ -219,6 +224,7 @@ function AuthProvider({ children }) {
             const { data } = await api.put("/usuarios/me", {
                 nombre: datos.nombre,
                 apellido: datos.apellido,
+                fechaNacimiento: datos.fechaNacimiento || null,
                 contrasena: datos.contrasena || null,
                 telefono: datos.telefono,
                 region: datos.region,
@@ -257,6 +263,7 @@ function AuthProvider({ children }) {
                 run: normalizarRun(datos.rut ?? datos.run),
                 nombre: datos.nombre,
                 apellido: datos.apellido,
+                fechaNacimiento: datos.fechaNacimiento || null,
                 correo: datos.correo,
                 contrasena: datos.contrasena,
                 telefono: datos.telefono,
@@ -289,6 +296,7 @@ function AuthProvider({ children }) {
                 run: normalizarRun(datos.rut ?? datos.run),
                 nombre: datos.nombre,
                 apellido: datos.apellido,
+                fechaNacimiento: datos.fechaNacimiento || null,
                 correo: datos.correo,
                 contrasena: datos.contrasena || null,
                 telefono: datos.telefono,
@@ -356,6 +364,8 @@ function AuthProvider({ children }) {
                 usuarios,
                 usuarioActual,
                 cargandoSesion,
+                cargandoUsuarios: esAdmin && usuarioListadoId !== usuarioActual.id,
+                errorUsuarios,
                 estaAutenticado: Boolean(usuarioActual),
                 esAdmin,
                 esVendedor,

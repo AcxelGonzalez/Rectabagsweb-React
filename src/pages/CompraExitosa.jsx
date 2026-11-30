@@ -1,3 +1,4 @@
+import { formatearPrecio } from "../utils/moneda";
 import {
     Link,
     Navigate,
@@ -6,10 +7,6 @@ import {
 
 import useTitulo
     from "../hooks/useTitulo";
-
-import {
-    leerCompraPorId
-} from "../services/compraService";
 
 
 function CompraExitosa() {
@@ -23,44 +20,16 @@ function CompraExitosa() {
         useLocation();
 
 
-    const compraId =
-        location.state?.compraId;
+    const compra = location.state?.compra;
 
 
-    const compra =
-        leerCompraPorId(
-            compraId
-        );
-
-
-    if (!compraId || !compra) {
+    if (!compra?.idBoleta) {
 
         return (
             <Navigate
                 to="/catalogo"
                 replace
             />
-        );
-
-    }
-
-
-    function formatearPrecio(
-        valor
-    ) {
-
-        return Number(
-            valor
-        ).toLocaleString(
-            "es-CL",
-            {
-                style:
-                    "currency",
-                currency:
-                    "CLP",
-                maximumFractionDigits:
-                    0
-            }
         );
 
     }
@@ -103,7 +72,7 @@ function CompraExitosa() {
                                             Número de compra:
                                         </strong>{" "}
 
-                                        {compra.id}
+                                        {compra.folio}
 
                                     </p>
 
@@ -115,7 +84,7 @@ function CompraExitosa() {
                                         </strong>{" "}
 
                                         {
-                                            compra.cantidadProductos
+                                            compra.detalles.reduce((cantidad, detalle) => cantidad + detalle.cantidad, 0)
                                         }
 
                                     </p>
@@ -129,7 +98,7 @@ function CompraExitosa() {
 
                                         {
                                             formatearPrecio(
-                                                compra.subtotal
+                                                compra.total
                                             )
                                         }
 

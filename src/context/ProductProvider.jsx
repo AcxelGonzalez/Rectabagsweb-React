@@ -101,35 +101,36 @@ function ProductProvider({ children }) {
     const [categorias, setCategorias] = useState([]);
     const [cargando, setCargando] = useState(true);
     const [errorCarga, setErrorCarga] = useState(null);
+    const [cargandoCategorias, setCargandoCategorias] = useState(true);
+    const [errorCategorias, setErrorCategorias] = useState(null);
 
 
     /*
      * Pide los productos y las categorías al backend.
      */
-    const cargarProductos = useCallback(async () => {
-
-        try {
-            const { data } = await api.get("/productos");
+    const cargarProductos = useCallback(() => {
+        return api.get("/productos").then(({ data }) => {
             setProductos(data.map(normalizarProducto));
             setErrorCarga(null);
-        } catch (error) {
+        }).catch(error => {
             setErrorCarga(mensajeDeError(error));
-        } finally {
+        }).finally(() => {
             setCargando(false);
-        }
+        });
 
     }, []);
 
 
-    const cargarCategorias = useCallback(async () => {
-
-        try {
-            const { data } = await api.get("/categorias");
+    const cargarCategorias = useCallback(() => {
+        return api.get("/categorias").then(({ data }) => {
             setCategorias(data);
-        } catch {
+            setErrorCategorias(null);
+        }).catch(error => {
             setCategorias([]);
-        }
-
+            setErrorCategorias(mensajeDeError(error));
+        }).finally(() => {
+            setCargandoCategorias(false);
+        });
     }, []);
 
 
@@ -349,6 +350,8 @@ function ProductProvider({ children }) {
                 productos,
                 totalProductos: productos.length,
                 categorias,
+                cargandoCategorias,
+                errorCategorias,
                 cargando,
                 errorCarga,
                 cargarProductos,

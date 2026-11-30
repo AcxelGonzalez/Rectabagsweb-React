@@ -1,3 +1,4 @@
+import EstadoDatos from "../../components/EstadoDatos";
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import useAuth from "../../hooks/useAuth";
@@ -7,7 +8,7 @@ function AdminUsuarios() {
 
     useTitulo("Usuarios | Panel de administración");
 
-    const { usuarios, usuarioActual, eliminarUsuario } = useAuth();
+    const { usuarios, usuarioActual, eliminarUsuario, cargandoUsuarios, errorUsuarios, cargarUsuarios } = useAuth();
 
     const location = useLocation();
 
@@ -22,9 +23,9 @@ function AdminUsuarios() {
     );
 
 
-    function confirmarEliminacion() {
+    async function confirmarEliminacion() {
 
-        const resultado = eliminarUsuario(usuarioAEliminar.id);
+        const resultado = await eliminarUsuario(usuarioAEliminar.id);
 
         setMensaje({
             tipo: resultado.ok ? "success" : "danger",
@@ -35,6 +36,8 @@ function AdminUsuarios() {
 
     }
 
+
+    if (cargandoUsuarios || errorUsuarios) return <EstadoDatos cargando={cargandoUsuarios} error={errorUsuarios} onReintentar={cargarUsuarios} />;
 
     return (
 
@@ -49,6 +52,7 @@ function AdminUsuarios() {
                 <h1 className="display-6 fw-bold mb-4">
                     Usuarios
                 </h1>
+                <Link to="/admin/usuarios/nuevo" className="btn btn-dark mb-4">Nuevo usuario</Link>
 
                 {mensaje && (
                     <div className={`alert alert-${mensaje.tipo}`} role="alert">
@@ -86,11 +90,11 @@ function AdminUsuarios() {
 
                                         <td>{usuario.correo}</td>
 
-                                        <td>{usuario.rut}</td>
+                                        <td>{usuario.run}</td>
 
                                         <td>
-                                            <span className={`badge ${usuario.rol === "admin" ? "bg-warning text-dark" : "bg-light text-dark border"}`}>
-                                                {usuario.rol === "admin" ? "Administrador" : "Cliente"}
+                                            <span className={`badge ${usuario.rol === "ADMIN" ? "bg-warning text-dark" : "bg-light text-dark border"}`}>
+                                                {{ ADMIN: "Administrador", VENDEDOR: "Vendedor", CLIENTE: "Cliente" }[usuario.rol]}
                                             </span>
                                         </td>
 
