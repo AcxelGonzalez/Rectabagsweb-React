@@ -5,6 +5,7 @@ import { Link } from "react-router-dom";
 import useTitulo from "../hooks/useTitulo";
 
 import useAuth from "../hooks/useAuth";
+import { fechaActualChile, validarFechaNacimiento } from "../utils/validaciones";
 
 import "../css/style_login.css";
 
@@ -88,7 +89,7 @@ function Registro() {
 
     }
 
-    function envio(
+    async function envio(
         evento
     ) {
 
@@ -124,8 +125,14 @@ function Registro() {
         }
 
 
+        const errorFecha = validarFechaNacimiento(formulario.fechaNacimiento);
+        if (errorFecha) {
+            setMensaje({ tipo: "danger", texto: errorFecha });
+            return;
+        }
+
         const resultado =
-            registrarUsuario(
+            await registrarUsuario(
                 formulario
             );
 
@@ -183,7 +190,7 @@ function Registro() {
                                     <div className="mb-3">
                                         <label htmlFor="email" className="form-label small fw-semibold">Correo(*)</label>
                                         <input type="email" className="form-control rounded-3 border-secondary-subtle py-2"
-                                            id="email" name="correo" value={formulario.correo}
+                                            id="email" name="correo" maxLength={100} value={formulario.correo}
                                             onChange={cambioFormulario} required />
                                     </div>
 
@@ -192,13 +199,13 @@ function Registro() {
                                         <div className="col-md-6">
                                             <label htmlFor="nombre" className="form-label small fw-semibold">Nombre(*)</label>
                                             <input type="text" className="form-control rounded-3 border-secondary-subtle py-2"
-                                                id="nombre" name="nombre" value={formulario.nombre}
+                                                id="nombre" name="nombre" maxLength={50} value={formulario.nombre}
                                                 onChange={cambioFormulario} required />
                                         </div>
                                         <div className="col-md-6">
                                             <label htmlFor="apellido" className="form-label small fw-semibold">Apellido(*)</label>
                                             <input type="text" className="form-control rounded-3 border-secondary-subtle py-2"
-                                                id="apellido" name="apellido" value={formulario.apellido}
+                                                id="apellido" name="apellido" maxLength={100} value={formulario.apellido}
                                                 onChange={cambioFormulario} required />
                                         </div>
                                     </div>
@@ -206,12 +213,12 @@ function Registro() {
                                     {/* Fecha de nacimiento */}
                                     <div className="mb-3">
                                         <label htmlFor="fecha-nacimiento" className="form-label small fw-semibold">
-                                            Fecha de nacimiento(*)
+                                            Fecha de nacimiento (opcional)
                                         </label>
                                         <input type="date" className="form-control rounded-3 border-secondary-subtle py-2"
                                             id="fecha-nacimiento" name="fechaNacimiento" lang="es-CL"
-                                            autoComplete="bday" value={formulario.fechaNacimiento}
-                                            onChange={cambioFormulario} required />
+                                            autoComplete="bday" max={fechaActualChile()} value={formulario.fechaNacimiento}
+                                            onChange={cambioFormulario} />
                                     </div>
 
                                     {/* RUT y teléfono */}
@@ -219,7 +226,7 @@ function Registro() {
                                         <div className="col-md-6">
                                             <label htmlFor="rut" className="form-label small fw-semibold">RUT(*)</label>
                                             <input type="text" className="form-control rounded-3 border-secondary-subtle py-2"
-                                                id="rut" name="rut" placeholder="Ej: 12345678-9"
+                                                id="rut" name="rut" placeholder="Ej: 123456785"
                                                 value={formulario.rut} onChange={cambioFormulario} required />
                                         </div>
                                         <div className="col-md-6">
@@ -250,8 +257,7 @@ function Registro() {
 
                                     {/* Información opcional */}
                                     <div className="text-center border-top border-bottom border-warning-subtle py-2 mb-4">
-                                        <span className="small text-decoration-underline"
-                                            style={{ color: '#D9825B', fontSize: '0.82rem' }}>
+                                        <span className="registro-ayuda-opcional small text-decoration-underline">
                                             La información a continuación no es obligatoria. Al registrarla ahora
                                             no será necesario hacerlo en el Checkout.
                                         </span>
@@ -292,7 +298,7 @@ function Registro() {
                                     <div className="mb-4">
                                         <label htmlFor="direccion" className="form-label small fw-semibold">Dirección</label>
                                         <input type="text" className="form-control rounded-3 border-secondary-subtle py-2"
-                                            id="direccion" name="direccion" value={formulario.direccion}
+                                            id="direccion" name="direccion" maxLength={300} value={formulario.direccion}
                                             onChange={cambioFormulario} />
                                     </div>
 

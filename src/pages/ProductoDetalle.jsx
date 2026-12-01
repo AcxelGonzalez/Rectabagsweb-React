@@ -1,3 +1,5 @@
+import EstadoDatos from "../components/EstadoDatos";
+import { formatearPrecio } from "../utils/moneda";
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import useProducts from "../hooks/useProducts";
@@ -19,7 +21,7 @@ function ProductoDetalle() {
         agregarProducto
     } = useCart();
 
-    const { obtenerProducto } = useProducts();
+    const { obtenerProducto, cargando, errorCarga, cargarProductos } = useProducts();
 
     const producto = obtenerProducto(id);
 
@@ -28,6 +30,8 @@ function ProductoDetalle() {
             ? `${producto.nombre} | Rectabags`
             : "Producto no encontrado | Rectabags"
     );
+
+    if (cargando || errorCarga) return <EstadoDatos cargando={cargando} error={errorCarga} onReintentar={cargarProductos} />;
 
     if (!producto) {
 
@@ -48,17 +52,16 @@ function ProductoDetalle() {
         );
     }
 
-    const formatoCLP = { style: "currency", currency: "CLP" };
 
     const tieneOferta =
         producto.precioOferta &&
         producto.precioOferta < producto.precio;
 
     const precioFormateado =
-        producto.precio.toLocaleString("es-CL", formatoCLP);
+        formatearPrecio(producto.precio);
 
     const precioOfertaFormateado = tieneOferta
-        ? producto.precioOferta.toLocaleString("es-CL", formatoCLP)
+        ? formatearPrecio(producto.precioOferta)
         : null;
 
 

@@ -1,5 +1,7 @@
+import { formatearPrecio } from "../utils/moneda";
+import { fechaActualChile, validarFechaNacimiento } from "../utils/validaciones";
 import {
-    useState
+    useEffect, useState
 } from "react";
 
 import {
@@ -19,19 +21,11 @@ import {
 } from "../data/regionesComunas";
 
 import {
-    leerCompras,
+    leerMisCompras,
     colorEstado
 } from "../services/compraService";
 
 import "../css/style_perfil.css";
-
-
-function formatearPrecio(valor) {
-    return Number(valor).toLocaleString("es-CL", {
-        style: "currency",
-        currency: "CLP"
-    });
-}
 
 
 /*
@@ -82,7 +76,7 @@ function ListaCompras({ compras }) {
         <details key={compra.id} className="perfil-compra rounded-3 p-3 mb-3">
 
             <summary className="d-flex flex-wrap justify-content-between align-items-center gap-2">
-                <span className="fw-semibold">{compra.id}</span>
+                <span className="fw-semibold">{compra.folio}</span>
                 <span className="text-secondary small">
                     {new Date(compra.fecha).toLocaleDateString("es-CL")}
                 </span>
@@ -134,6 +128,7 @@ function Perfil() {
         usuarioActual,
         usuarios,
         actualizarPerfil,
+        cargandoSesion,
         cerrarSesion
     } = useAuth();
 
@@ -167,12 +162,19 @@ function Perfil() {
     ] = useState("detalles");
 
 
-    // Compras de este usuario, las más recientes primero
-    const misCompras = leerCompras()
-        .filter((compra) => compra.usuarioId === usuarioActual?.id)
-        .reverse();
+    const [resultadoCompras, setResultadoCompras] = useState(null);
+    const usuarioId = usuarioActual?.id;
+    useEffect(() => {
+        let activo = true;
+        if (!usuarioId || cargandoSesion) return;
+        leerMisCompras().then(compras => { if (activo) setResultadoCompras({ usuarioId, compras }); })
+            .catch(e => { if (activo) setResultadoCompras({ usuarioId, error: e.response?.data?.mensaje || "No fue posible cargar tus compras." }); });
+        return () => { activo = false; };
+    }, [usuarioId, cargandoSesion]);
+    const misCompras = resultadoCompras?.usuarioId === usuarioId ? resultadoCompras.compras || [] : [];
 
 
+    if (cargandoSesion) return <p className="container py-5" role="status">Comprobando tu sesión…</p>;
     if (!usuarioActual) {
 
         return (
@@ -217,15 +219,21 @@ function Perfil() {
     }
 
 
-    function envio(
+    async function envio(
         evento
     ) {
 
         evento.preventDefault();
 
 
+        const errorFecha = validarFechaNacimiento(formulario.fechaNacimiento);
+        if (errorFecha) {
+            setMensaje({ tipo: "danger", texto: errorFecha });
+            return;
+        }
+
         const resultado =
-            actualizarPerfil(
+            await actualizarPerfil(
                 formulario
             );
 
@@ -252,6 +260,7 @@ function Perfil() {
 
 
     function cambiarSeccion(nuevaSeccion) {
+        if (nuevaSeccion === "editar") setFormulario(datosIniciales(usuario));
         setSeccion(nuevaSeccion);
         setMensaje(null);
     }
@@ -368,7 +377,8 @@ function Perfil() {
                                                 <Dato etiqueta="Nombre" valor={`${usuario?.nombre || ""} ${usuario?.apellido || ""}`} />
                                                 <Dato etiqueta="Correo" valor={usuarioActual.correo} />
                                                 <Dato etiqueta="Teléfono" valor={usuario?.telefono} />
-                                                <Dato etiqueta="Fecha de nacimiento" valor={usuario?.fechaNacimiento} />
+                                                <Dato etiqueta="Fecha de nacimiento" valor={usuario?.fechaNacimiento
+                                                    ? usuario.fechaNacimiento.split("-").reverse().join("/") : ""} />
 
                                                 <button
                                                     type="button"
@@ -388,7 +398,7 @@ function Perfil() {
                                                     Detalle de facturación
                                                 </h2>
 
-                                                <Dato etiqueta="RUT" valor={usuarioActual.rut} />
+                                                <Dato etiqueta="RUT" valor={usuarioActual.run} />
                                                 <Dato etiqueta="Dirección" valor={usuario?.direccion} />
                                                 <Dato etiqueta="Comuna y región" valor={ubicacion} />
 
@@ -422,7 +432,9 @@ function Perfil() {
                                             )}
                                         </div>
 
-                                        <ListaCompras compras={misCompras.slice(0, 3)} />
+                                        {resultadoCompras?.usuarioId !== usuarioId ? <p role="status">Cargando compras…</p>
+                                            : resultadoCompras.error ? <p role="alert">{resultadoCompras.error}</p>
+                                            : <ListaCompras compras={misCompras.slice(0, 3)} />}
 
                                     </div>
                                 </>
@@ -450,6 +462,7 @@ function Perfil() {
                                                 <input
                                                     type="text"
                                                     id="perfil-nombre"
+                                                    maxLength={50}
                                                     name="nombre"
                                                     className="form-control"
                                                     value={formulario.nombre}
@@ -465,12 +478,22 @@ function Perfil() {
                                                 <input
                                                     type="text"
                                                     id="perfil-apellido"
+                                                    maxLength={100}
                                                     name="apellido"
                                                     className="form-control"
                                                     value={formulario.apellido}
                                                     onChange={cambioFormulario}
                                                     required
                                                 />
+                                            </div>
+
+                                            <div className="col-md-6">
+                                                <label htmlFor="perfil-fecha-nacimiento" className="form-label fw-semibold">
+                                                    Fecha de nacimiento (opcional)
+                                                </label>
+                                                <input type="date" id="perfil-fecha-nacimiento" name="fechaNacimiento"
+                                                    className="form-control" autoComplete="bday" max={fechaActualChile()}
+                                                    value={formulario.fechaNacimiento} onChange={cambioFormulario} />
                                             </div>
 
                                             <div className="col-md-6">
@@ -497,7 +520,7 @@ function Perfil() {
                                                     type="text"
                                                     id="perfil-rut"
                                                     className="form-control"
-                                                    value={usuarioActual.rut}
+                                                    value={usuarioActual.run || ""}
                                                     readOnly
                                                 />
                                                 <div className="form-text">
@@ -505,19 +528,6 @@ function Perfil() {
                                                 </div>
                                             </div>
 
-                                            <div className="col-md-6">
-                                                <label htmlFor="perfil-fecha" className="form-label fw-semibold">
-                                                    Fecha de nacimiento
-                                                </label>
-                                                <input
-                                                    type="date"
-                                                    id="perfil-fecha"
-                                                    name="fechaNacimiento"
-                                                    className="form-control"
-                                                    value={formulario.fechaNacimiento}
-                                                    onChange={cambioFormulario}
-                                                />
-                                            </div>
 
                                             <div className="col-md-6">
                                                 <label htmlFor="perfil-telefono" className="form-label fw-semibold">
@@ -586,6 +596,7 @@ function Perfil() {
                                                 <input
                                                     type="text"
                                                     id="perfil-direccion"
+                                                    maxLength={300}
                                                     name="direccion"
                                                     className="form-control"
                                                     value={formulario.direccion}
@@ -627,7 +638,9 @@ function Perfil() {
                                         Historial de compras
                                     </h2>
 
-                                    <ListaCompras compras={misCompras} />
+                                    {resultadoCompras?.usuarioId !== usuarioId ? <p role="status">Cargando compras…</p>
+                                        : resultadoCompras.error ? <p role="alert">{resultadoCompras.error}</p>
+                                        : <ListaCompras compras={misCompras} />}
 
                                 </div>
 
