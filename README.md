@@ -262,7 +262,7 @@ El formato compartido está en `src/utils/moneda.js`. El ticket promedio se calc
 
 Contacto incorpora nombre, correo, asunto y mensaje, campos controlados, validaciones y confirmación de demostración. Nombre y correo admiten hasta 100 caracteres y el comentario hasta 500. **No envía mensajes a un servidor ni correos reales**.
 
-También se incluyen Blog, Quiénes Somos, Impacto Ambiental, Términos de Compra y Términos de Registro. El listado del Blog existe; sus dos detalles continúan pendientes de confirmación docente.
+También se incluyen Blog, Quiénes Somos, Impacto Ambiental, Términos de Compra y Términos de Registro. El alcance acordado conserva el listado actual del Blog, sin añadir sus dos páginas de detalle.
 
 ## Diseño responsive y accesibilidad
 
@@ -542,7 +542,7 @@ El ejemplo prepara únicamente el README; seleccione expresamente los archivos q
 - No se implementan recuperación/confirmación por correo ni envío real del contacto.
 - No se calcula automáticamente el despacho ni se ofrece cobertura nacional completa de comunas en los selectores.
 - No hay publicación de reseñas; las opiniones actuales son de presentación.
-- Los detalles del Blog siguen pendientes de confirmación docente.
+- El Blog se conserva como listado; sus dos páginas de detalle quedan fuera del alcance acordado.
 - No se ha implementado un despliegue público HTTPS.
 - Las pruebas integradas del backend usan la base configurada para desarrollo; algunas esperan que no existan boletas abiertas ajenas. Su aislamiento en otra base continúa aplazado.
 - El build mantiene un aviso por el tamaño del bundle JavaScript, aproximadamente 552,46 kB sin comprimir en la verificación de cierre.
@@ -586,10 +586,10 @@ Los paquetes de entrega se generaron desde los commits `7a9ac94` del backend y `
 | Lint y build | Correctos en la verificación de cierre, con el aviso de tamaño señalado. |
 | Integración en `main` | Completada en ambos repositorios. |
 | Validación formal de la ERS | Pendiente de completar con aprobación real. |
-| Blog, Vitest frente a Jasmine/Karma y dirección opcional en registro | Pendientes de confirmación docente. |
+| Alcance acordado | Blog actual, Vitest y región/comuna/dirección opcionales en registro, obligatorias al comprar. |
 | Presentación individual | Preparación y demostración académica pendientes. |
 
-La dirección sigue siendo obligatoria al comprar. La decisión de mantenerla opcional en la cuenta requiere confirmar su aceptación respecto del instructivo. No se inventan firmas, aprobaciones ni confirmaciones del docente.
+El 1/12/2026 se definió conservar el Blog actual y Vitest. Región, comuna y dirección son opcionales en el registro y obligatorias al comprar. Estos tres puntos dejan de figurar como consultas pendientes dentro de la planificación del proyecto. La decisión no acredita aprobación docente ni validación formal de la ERS. Consulte el [registro del alcance acordado](docs/Alcance_Acordado_20261201.md).
 
 ---
 
@@ -603,7 +603,7 @@ La dirección sigue siendo obligatoria al comprar. La decisión de mantenerla op
 
 **Docente:** Freddy Campos Orellana.
 
-**Etapa:** cierre técnico de la Evaluación Parcial N.º 3 y EFT, con las confirmaciones académicas indicadas pendientes.
+**Etapa:** cierre técnico de la Evaluación Parcial N.º 3 y EFT, con la validación formal de la ERS y la preparación de la demostración pendientes.
 
 ## Repositorios
 
