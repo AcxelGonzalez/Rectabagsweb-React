@@ -1,0 +1,69 @@
+VERIFICACIÓN DE LA VERSIÓN INTEGRADA DE RECTABAGS
+1 de diciembre de 2026
+
+Versión comprobada
+- Backend desarrollo: 0c49e6e, integración del PR #3.
+- React Desarrollo: 39aebd0, integración del PR #31.
+- Las ramas propias contenían el mismo código que estas versiones integradas.
+- Este informe registra una verificación; no es una aprobación docente ni una
+  autorización para fusionar a main.
+
+Pruebas automatizadas repetidas el 1/12
+- Backend: 132 pruebas aprobadas, sin fallos, errores ni omisiones.
+- React: 266 pruebas aprobadas en 21 archivos.
+- Lint y compilación de React correctos.
+- Cobertura V8: instrucciones 66,76% (870/1303); ramas 56,57% (628/1110);
+  funciones 65,31% (258/395); líneas 67,07% (813/1212).
+- Se mantiene el aviso conocido del bundle JavaScript: 552,46 kB sin comprimir.
+- No se midieron tiempos de respuesta, disponibilidad ni cobertura Java.
+
+Recorrido real desde React contra Spring Boot y PostgreSQL
+1. Registro con usuario ficticio: HTTP 201, CLIENTE y fecha 2000-02-29 guardada.
+2. Login desde el formulario: HTTP 200.
+3. Edición de fecha a 2001-12-31 y recarga: el perfil conserva el dato.
+4. Checkout precarga el despacho guardado en el perfil.
+5. Compra real: HTTP 201, total 1000.50 y stock de producto ficticio de 3 a 2.
+6. Mis compras muestra el folio creado por el servidor.
+7. Otra compra sin stock: HTTP 400 y carrito conservado.
+8. Usuarios: 401 sin sesión; 403 para CLIENTE y VENDEDOR; 200 para ADMIN.
+9. Un CLIENTE distinto no puede consultar la boleta: HTTP 403.
+10. VENDEDOR consulta la boleta sin selector de estado y su PATCH responde 403.
+11. ADMIN cambia el estado a PAGADA y después CANCELADA.
+12. Cancelar devuelve el stock de 2 a 3; repetirlo no lo duplica.
+13. Intentar reactivar una CANCELADA devuelve 400.
+14. Compra de invitado sin asociación a usuario.
+15. Cierre desde React: HTTP 200, dos boletas ficticias cerradas y resumen vacío.
+16. El historial se conserva; una boleta cerrada rechaza el cambio de estado.
+
+Datos y limpieza
+Antes del recorrido no existían boletas. En el recorrido principal se crearon un usuario,
+una categoría, un producto y dos boletas ficticias con sus detalles. La limpieza
+por identificadores y marca de prueba se ejecutó en una transacción. Se comparó
+el inventario de usuarios, categorías, productos y boletas antes y después:
+los registros previos quedaron iguales. No se eliminaron datos ajenos a la prueba.
+Las secuencias de identificadores pueden avanzar después de estas verificaciones.
+Se repitió solo el registro para encuadrar mejor el campo de fecha en la captura;
+los usuarios ficticios adicionales también se eliminaron y se comprobó su ausencia.
+
+Evidencias
+Las doce capturas nuevas están en docs/evidencias/cierre_20261201. Manual e
+integración incorporan una selección con número, título, nota y borde negro de
+1 px. Las evidencias anteriores conservan sus fechas y corresponden a revisiones
+históricas; no se presentan como nuevas.
+
+Pendientes de alcance y entrega
+- Blog: confirmar con el docente si exige los dos detalles.
+- Confirmar aceptación de Vitest frente a Jasmine/Karma.
+- Dirección opcional en la cuenta y requerida al comprar, según decisión del
+  proyecto; confirmar aceptación respecto del instructivo.
+- Contacto sigue como demostración con validaciones y sin envío real, por decisión
+  del usuario. No se añadieron tabla, endpoints ni panel de mensajes.
+- Recuperación/confirmación por correo, bloqueo de cuentas, pagos reales y reseñas
+  no se incorporaron durante el cierre. Su alcance sigue según las decisiones
+  y limitaciones registradas en la ERS y planilla.
+- El aislamiento de pruebas en otra base continúa aplazado. Las suites actuales
+  requieren PostgreSQL y algunas asumen que no haya boletas abiertas ajenas.
+- La validación formal del ERS debe completarse con datos reales del equipo;
+  no se inventaron firmas, fechas de aprobación ni confirmaciones docentes.
+- La promoción a main y la aprobación de la documentación actualizada quedan
+  pendientes. Los ZIP preparados antes de esa aprobación son candidatos.
