@@ -147,7 +147,7 @@ npm run lint
 npm run build
 ```
 
-Al 29/11/2026: **266 pruebas de React en 21 archivos aprobadas**, lint y build
+Al 01/12/2026: **266 pruebas de React en 21 archivos aprobadas**, lint y build
 correctos. El backend aprobó **132 pruebas**, incluidas las comprobaciones de
 fecha de nacimiento con PostgreSQL. La medición V8 del frontend registró:
 
@@ -194,6 +194,11 @@ cero vulnerabilidades conocidas en las dependencias instaladas.
 evidencias. Las capturas del 26/11 corresponden a aquella ejecución; las revisiones
 posteriores se identifican por fecha y por uso de API real o simulada. Los informes
 privados de auditoría no están incluidos en este repositorio.
-Los documentos incorporan el contrato de fecha de nacimiento del 29/11 y el
-documento de testing registra la nueva medición. Las capturas y recorridos HTTP
-anteriores conservan sus fechas originales; no acreditan visualmente el campo nuevo.
+La verificación integrada del 01/12 está registrada en
+`docs/Verificacion_Final_20261201.txt`: registro, fecha persistida, compra, error
+de stock, permisos, cancelación y cierre contra la API real. Se eliminaron los
+datos ficticios y se comprobó la conservación de los registros previos.
+El manual y el documento de integración incluyen nuevas capturas en
+`docs/evidencias/cierre_20261201`. Las anteriores conservan sus fechas históricas.
+La aprobación docente, la validación formal del ERS y la promoción a `main`
+siguen pendientes; esta verificación no las sustituye.
